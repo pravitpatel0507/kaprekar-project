@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kaprekar's Constant Explorer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .icon {
+      width: 2rem;
+      height: 2rem;
+      color: #4f46e5;
+    }
+
+    h1 {
+      font-size: 1.875rem;
+      color: #1f2937;
+    }
+
+    .description {
+      color: #6b7280;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 2px solid #d1d5db;
+      border-radius: 0.5rem;
+      font-size: 1.125rem;
+      transition: border-color 0.2s;
+    }
+
+    select {
+      padding: 0.75rem 1rem;
+      border: 2px solid #d1d5db;
+      border-radius: 0.5rem;
+      font-size: 0.925rem;
+      color: #333;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #4f46e5;
+    }
+
+    button {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: #4f46e5;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #4338ca;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 0;
+      color: #9ca3af;
+    }
+
+    .empty-icon {
+      width: 4rem;
+      height: 4rem;
+      margin: 0 auto 1rem;
+      opacity: 0.5;
+    }
+
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .step-card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      padding: 1.5rem;
+      animation: slideIn 0.3s ease-out both;
+      transition: transform 0.2s;
+    }
+
+    .step-card:hover {
+      transform: scale(1.02);
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .step-badge {
+      background: #e0e7ff;
+      color: #4f46e5;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+    }
+
+    .step-number {
+      background: #f6f6f6;
+      border-radius: 0.25rem;
+      margin-inline: 0.5rem;
+      padding-block: 0.2rem;
+      flex: 1;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .value-box {
+      padding: 1rem;
+      border-radius: 0.5rem;
+      text-align: center;
+    }
+
+    .name-box {
+      padding: 1rem;
+      border-radius: 0.5rem;
+      background-color: #d4e5fc;
+      color: #274a7e;
+      margin-block: 0.5rem;
+      font-size: large;
+    }
+
+    .name-info {
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+    }
+
+    .value-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .value-number {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: 'Courier New', monospace;
+    }
+
+    .descending {
+      background: #faf5ff;
+    }
+
+    .value-label {
+      font-size: large;
+      font-weight: 900;
+    }
+
+    .descending .value-label {
+      color: #7622ae;
+    }
+
+    .descending .value-number {
+      color: #7e22ce;
+    }
+
+    .ascending {
+      background: #fdf2f8;
+    }
+
+    .ascending .value-label {
+      color: #db2777;
+    }
+
+    .ascending .value-number {
+      color: #be185d;
+    }
+
+    .result {
+      background: #eef2ff;
+    }
+
+    .result .value-label {
+      color: #4f46e5;
+    }
+
+    .result .value-number {
+      color: #4338ca;
+    }
+
+    .calculation {
+      text-align: center;
+      background: #dadcde;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      font-family: 'Courier New', monospace;
+      color: #48494b;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .success-card {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      color: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .success-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .success-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .success-number {
+      font-size: 3.75rem;
+      font-weight: 700;
+      margin: 1rem 0;
+    }
+
+    .success-text {
+      font-size: 1.750rem;
+
+    }
+
+    .nav {
+      padding-block: 1rem;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 2rem;
+      padding-inline: 1rem;
+      background: #d4e5fc;
+      border-radius: 9999px;
+      margin-bottom: 1rem;
+    }
+
+    .logo {
+      height: 4rem;
+      width: 4rem;
+      background-color: #fff;
+      border-radius: 9999px;
+      padding: 0.5rem;
+    }
+
+    .logo-heading {
+      color: #274a7e;
+      flex: 1;
+      text-align: center;
+      font-size: x-large;
+      font-weight: bold;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .footer {
+      margin-top: 2rem;
+      text-align: left;
+      color: #374151;
+      font-size: 0.95rem;
+      background: linear-gradient(90deg, #eef2ff, #f8fafc);
+      padding: 1rem;
+      border-radius: 0.75rem;
+    }
+
+    .footer a {
+      color: #4f46e5;
+      font-weight: 600;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="nav">
+        <img src="logo.png" alt="School Logo" class="logo">
+        <span class="logo-heading">PM Shri Jawahar
+          Navodaya
+          Vidyalaya, Mehsana</span>
+        <img src="logo.jpeg" alt="School Logo" class="logo">
+      </div>
+      <h1 style="margin-bottom: 1rem;">Created By:</h1>
+      <div style="display: flex; flex-direction: row; gap: 1rem; align-items: center;">
+        <div>
+          <img style="border: 4px solid #91d0ed ;height: 12rem; border-radius: 16px;" src="pravit2.jpg" alt="">
+        </div>
+        <div style="flex: 1;">
+          <div class="name-box">
+            <span class="value-label">Name:</span>
+            <span class="name-info">Pravit Tarunkumar Patel</span>
+          </div>
+          <div class="name-box">
+            <span class="value-label">Class:</span>
+            <span class="name-info">6 B</span>
+          </div>
+          <div class="name-box">
+            <span class="value-label">Roll No:</span>
+            <span class="name-info">22</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div
+        style="padding-block: 12px; border: 2px solid #1f2937; border-inline: 0px; text-align: center; margin-bottom: 28px; background: #f8f8f8;">
+        <h1>Mathematics Project</h1>
+      </div>
+      <div class="header">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z">
+          </path>
+        </svg>
+        <h1>Kaprekar's Constant (6174)</h1>
+      </div>
+
+      <p class="description">
+        Named after mathematician D. R. Kaprekar, this algorithm rearranges the digits of a number into descending and
+        ascending order, subtracts them, and repeats the process. For most 4-digit numbers (with at least two different
+        digits) it converges to 6174 — Kaprekar's famous constant — typically within 7 iterations. For 3-digit numbers
+        the analogous process converges to 495. Use the dropdown to switch between 3- and 4-digit modes and watch the
+        steps appear below.
+      </p>
+
+      <div class="input-group">
+        <select id="digitSelect" aria-label="Digit length" title="Choose digit length" style="padding-inline: 16px;">
+          <option value="4">4-digit (6174)</option>
+          <option value="3">3-digit (495)</option>
+        </select>
+        <input type="number" id="numberInput" placeholder="Enter a 4-digit number" min="0" max="9999">
+        <button class="btn-primary" id="calculateBtn">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"></path>
+          </svg>
+          Calculate
+        </button>
+        <button class="btn-secondary" id="resetBtn">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+            </path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z">
+          </path>
+        </svg>
+        <p>Enter a number to see the Kaprekar process in action</p>
+      </div>
+    </div>
+
+    <div class="steps-container" id="stepsContainer"></div>
+    <footer class="card" aria-label="About Kaprekar" style="display: flex; flex-direction: row; gap: 12px;">
+      <img src="kaprekar.jpeg" alt="" style="border-radius: 16px; border: 4px solid #fddc8a;">
+      <div style="margin:0 auto;">
+        <strong>About D. R. Kaprekar</strong>
+        <p style="margin-top:0.5rem;color:#6b7280;line-height:1.5;">
+          Dattatreya Ramchandra Kaprekar (1905–1995) was an Indian mathematician known for discoveries in number theory.
+          His most famous result is Kaprekar's constant 6174 for 4-digit numbers. Repeatedly rearranging digits to form
+          the largest and smallest numbers and subtracting them converges to 6174 in at most a few iterations for most
+          4-digit numbers.
+        </p>
+        <p style="color:#6b7280;margin-top:0.25rem;font-size:0.95rem;">
+          Quick example: 3524 → 5432 − 2345 = 3087 → 8730 − 0378 = 8352 → ... → 6174.
+        </p>
+
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const numberInput = document.getElementById('numberInput');
+    const digitSelect = document.getElementById('digitSelect');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const emptyState = document.getElementById('emptyState');
+    const stepsContainer = document.getElementById('stepsContainer');
+
+    const KAPREKAR = { 3: '495', 4: '6174' };
+
+    function kaprekarProcess(num, digits) {
+      const history = [];
+      let current = num.toString().padStart(digits, '0');
+      const seen = new Set();
+
+      const target = KAPREKAR[digits];
+
+      while (current !== target && !seen.has(current)) {
+        seen.add(current);
+
+        const ascending = current.split('').sort().join('');
+        const descending = current.split('').sort().reverse().join('');
+
+        const result = parseInt(descending, 10) - parseInt(ascending, 10);
+        const resultStr = result.toString().padStart(digits, '0');
+
+        history.push({
+          number: current,
+          descending: descending,
+          ascending: ascending,
+          result: resultStr,
+          calculation: `${descending} - ${ascending} = ${resultStr}`
+        });
+
+        current = resultStr;
+
+        if (history.length > 20) break; // safe-guard for unusual inputs
+      }
+
+      return history;
+    }
+
+    function createStepCard(step, index) {
+      const card = document.createElement('div');
+      card.className = 'step-card';
+      card.style.animationDelay = `${index * 0.1}s`;
+
+      card.innerHTML = `
+                <div class="step-header">
+                    <span class="step-badge">Step ${index + 1}</span>
+                    <span class="step-number"><span class="value-label">DIGIT : </span>${step.number}</span>
+                </div>
+                
+                <div class="step-grid">
+                    <div class="value-box descending">
+                        <div class="value-label">DESCENDING</div>
+                        <div class="value-number">${step.descending}</div>
+                    </div>
+                    
+                    <div class="value-box ascending">
+                        <div class="value-label">ASCENDING</div>
+                        <div class="value-number">${step.ascending}</div>
+                    </div>
+                    
+                    <div class="value-box result">
+                        <div class="value-label">RESULT</div>
+                        <div class="value-number">${step.result}</div>
+                    </div>
+                </div>
+                
+                <div class="calculation">${step.calculation}</div>
+            `;
+
+      return card;
+    }
+
+    function createSuccessCard(stepCount, constant) {
+      const card = document.createElement('div');
+      card.className = 'success-card';
+      card.style.animation = 'slideIn 0.3s ease-out both';
+      card.style.animationDelay = `${stepCount * 0.1}s`;
+
+      card.innerHTML = `
+                <div class="success-emoji">🎉</div>
+                <div class="success-title">Reached Kaprekar's Constant!</div>
+                <div class="success-number">${constant}</div>
+                <div class="success-text">Converged in ${stepCount} step${stepCount !== 1 ? 's' : ''}</div>
+            `;
+
+      return card;
+    }
+
+    function handleCalculate() {
+      const digits = parseInt(digitSelect.value, 10);
+      const max = Math.pow(10, digits) - 1;
+      const num = parseInt(numberInput.value, 10);
+
+      if (isNaN(num) || num < 0 || num > max) {
+        alert(`Please enter a number between 0 and ${max}`);
+        return;
+      }
+
+      const padded = num.toString().padStart(digits, '0');
+      const allSame = padded.split('').every(d => d === padded[0]);
+
+      if (allSame) {
+        alert('Numbers with all identical digits will result in the trivial loop (e.g. 000)');
+        return;
+      }
+
+      calculateBtn.disabled = true;
+      emptyState.style.display = 'none';
+      stepsContainer.innerHTML = '';
+
+      setTimeout(() => {
+        const steps = kaprekarProcess(num, digits);
+
+        steps.forEach((step, index) => {
+          const stepCard = createStepCard(step, index);
+          stepsContainer.appendChild(stepCard);
+        });
+
+        if (steps.length > 0 && steps[steps.length - 1].result === KAPREKAR[digits]) {
+          const successCard = createSuccessCard(steps.length, KAPREKAR[digits]);
+          stepsContainer.appendChild(successCard);
+        }
+
+        calculateBtn.disabled = false;
+      }, 100);
+    }
+
+    // update placeholder and max when digit selection changes
+    digitSelect.addEventListener('change', () => {
+      const digits = parseInt(digitSelect.value, 10);
+      const max = Math.pow(10, digits) - 1;
+      numberInput.placeholder = `Enter a ${digits}-digit number`;
+      numberInput.max = max;
+      numberInput.value = '';
+      stepsContainer.innerHTML = '';
+      emptyState.style.display = 'block';
+    });
+
+    function handleReset() {
+      numberInput.value = '';
+      stepsContainer.innerHTML = '';
+      emptyState.style.display = 'block';
+    }
+
+    calculateBtn.addEventListener('click', handleCalculate);
+    resetBtn.addEventListener('click', handleReset);
+    numberInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        handleCalculate();
+      }
+    });
+  </script>
+
+
+</body>
+
+</html>
